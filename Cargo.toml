@@ -1,0 +1,43 @@
+[package]
+name = "clima"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+description = "A native GNOME weather application"
+authors = ["Adrian Tafoya <https://github.com/adriantaf>"]
+repository = "https://github.com/adriantaf/clima"
+
+[package.metadata.deb]
+maintainer = "Adrian Tafoya <atafoya863@gmail.com>"
+copyright = "2026, Adrian Tafoya"
+extended-description = "A native GNOME weather application"
+depends = "$auto"
+section = "utils"
+priority = "optional"
+assets = [
+    ["target/release/clima", "usr/bin/clima", "755"],
+    ["data/io.github.adriantaf.Clima.desktop", "usr/share/applications/io.github.adriantaf.Clima.desktop", "644"],
+    ["data/io.github.adriantaf.Clima.metainfo.xml", "usr/share/metainfo/io.github.adriantaf.Clima.metainfo.xml", "644"],
+    ["data/schemas/io.github.adriantaf.Clima.gschema.xml", "usr/share/glib-2.0/schemas/io.github.adriantaf.Clima.gschema.xml", "644"],
+    ["data/icons/hicolor/16x16/apps/io.github.adriantaf.Clima.png", "usr/share/icons/hicolor/16x16/apps/io.github.adriantaf.Clima.png", "644"],
+    ["data/icons/hicolor/22x22/apps/io.github.adriantaf.Clima.png", "usr/share/icons/hicolor/22x22/apps/io.github.adriantaf.Clima.png", "644"],
+    ["data/icons/hicolor/24x24/apps/io.github.adriantaf.Clima.png", "usr/share/icons/hicolor/24x24/apps/io.github.adriantaf.Clima.png", "644"],
+    ["data/icons/hicolor/32x32/apps/io.github.adriantaf.Clima.png", "usr/share/icons/hicolor/32x32/apps/io.github.adriantaf.Clima.png", "644"],
+    ["data/icons/hicolor/48x48/apps/io.github.adriantaf.Clima.png", "usr/share/icons/hicolor/48x48/apps/io.github.adriantaf.Clima.png", "644"],
+    ["data/icons/hicolor/64x64/apps/io.github.adriantaf.Clima.png", "usr/share/icons/hicolor/64x64/apps/io.github.adriantaf.Clima.png", "644"],
+    ["data/icons/hicolor/128x128/apps/io.github.adriantaf.Clima.png", "usr/share/icons/hicolor/128x128/apps/io.github.adriantaf.Clima.png", "644"],
+    ["data/icons/hicolor/256x256/apps/io.github.adriantaf.Clima.png", "usr/share/icons/hicolor/256x256/apps/io.github.adriantaf.Clima.png", "644"],
+    ["data/icons/hicolor/512x512/apps/io.github.adriantaf.Clima.png", "usr/share/icons/hicolor/512x512/apps/io.github.adriantaf.Clima.png", "644"],
+]
+
+[dependencies]
+gtk = { package = "gtk4", version = "0.11.5", features = ["v4_18"] }
+adw = { package = "libadwaita", version = "0.9.2", features = ["v1_7"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+reqwest = { version = "0.13", features = ["json", "query"] }
+tokio = { version = "1.54", features = ["rt-multi-thread", "macros", "sync", "time", "net"] }
+rusqlite = { version = "0.41", features = ["bundled"] }
+thiserror = "2.0"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }

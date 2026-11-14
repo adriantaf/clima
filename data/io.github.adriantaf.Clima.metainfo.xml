@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.adriantaf.Clima</id>
+  <name>Clima</name>
+  <summary>Native GNOME weather application</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <developer id="github.com/adriantaf">
+    <name>Adrian Tafoya</name>
+  </developer>
+  <icon type="stock">io.github.adriantaf.Clima</icon>
+  <description>
+    <p>
+      A native GNOME weather application built with Rust, GTK4 and libadwaita.
+      It shows current conditions, an hourly forecast, a temperature and
+      precipitation chart, a seven-day forecast and detailed weather data.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.adriantaf.Clima.desktop</launchable>
+  <url type="homepage">https://github.com/adriantaf/clima</url>
+  <url type="bugtracker">https://github.com/adriantaf/clima/issues</url>
+  <url type="vcs-browser">https://github.com/adriantaf/clima</url>
+  <categories>
+    <category>Utility</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-11-12"/>
+  </releases>
+</component>

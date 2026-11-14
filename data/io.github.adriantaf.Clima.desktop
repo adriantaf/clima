@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Clima
+Comment=A native GNOME weather application
+Exec=clima
+Icon=io.github.adriantaf.Clima
+Terminal=false
+Type=Application
+Categories=Utility;
+Keywords=weather;forecast;clima;tiempo;
+StartupWMClass=io.github.adriantaf.Clima

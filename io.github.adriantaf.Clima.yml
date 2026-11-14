@@ -1,0 +1,53 @@
+app-id: io.github.adriantaf.Clima
+runtime: org.gnome.Platform
+runtime-version: '51'
+sdk: org.gnome.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
+command: clima
+
+finish-args:
+  - --share=network
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --share=ipc
+  - --device=dri
+
+build-options:
+  append-path: /usr/lib/sdk/rust-stable/bin
+  env:
+    CARGO_HOME: /run/build/clima/cargo
+    CARGO_REGISTRIES_CRATES_IO_PROTOCOL: sparse
+
+modules:
+  - name: clima
+    buildsystem: simple
+    build-commands:
+      - |
+        mkdir -p .cargo
+        cat > .cargo/config.toml <<'CONF'
+        [source.crates-io]
+        replace-with = "vendored-sources"
+        [source.vendored-sources]
+        directory = "cargo/vendor"
+        CONF
+      - cargo --offline fetch --manifest-path Cargo.toml --verbose
+      - cargo --offline build --release --verbose
+      - install -Dm755 target/release/clima /app/bin/clima
+      - install -Dm644 data/io.github.adriantaf.Clima.desktop /app/share/applications/io.github.adriantaf.Clima.desktop
+      - install -Dm644 data/io.github.adriantaf.Clima.metainfo.xml /app/share/metainfo/io.github.adriantaf.Clima.metainfo.xml
+      - install -Dm644 data/schemas/io.github.adriantaf.Clima.gschema.xml /app/share/glib-2.0/schemas/io.github.adriantaf.Clima.gschema.xml
+      - glib-compile-schemas /app/share/glib-2.0/schemas
+      - |
+        for sz in 16 22 24 32 48 64 128 256 512; do
+          install -Dm644 "data/icons/hicolor/${sz}x${sz}/apps/io.github.adriantaf.Clima.png" \
+            "/app/share/icons/hicolor/${sz}x${sz}/apps/io.github.adriantaf.Clima.png"
+        done
+    sources:
+      - type: git
+        url: https://github.com/adriantaf/clima.git
+        tag: v0.1.0
+      - cargo-sources.json
+
+cleanup:
+  - /share/icons/hicolor/icon-theme.cache

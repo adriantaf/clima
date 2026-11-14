@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="io.github.adriantaf.Clima" path="/io/github/adriantaf/Clima/">
+    <key name="active-location-id" type="x">
+      <default>-1</default>
+      <summary>Active location</summary>
+      <description>
+        Local identifier of the currently selected location, or -1 when no
+        location has been selected yet.
+      </description>
+    </key>
+    <key name="units" type="s">
+      <choices>
+        <choice value="metric"/>
+        <choice value="imperial"/>
+      </choices>
+      <default>'metric'</default>
+      <summary>Unit system</summary>
+      <description>
+        Units used to display temperatures, wind, precipitation, pressure and
+        visibility. Forecast data is always stored in metric units.
+      </description>
+    </key>
+    <key name="refresh-minutes" type="i">
+      <default>30</default>
+      <range min="0" max="180"/>
+      <summary>Automatic refresh interval</summary>
+      <description>
+        Minutes between automatic forecast refreshes while the window is open.
+        Zero disables automatic refreshes.
+      </description>
+    </key>
+    <key name="pressure-unit" type="s">
+      <choices>
+        <choice value="atm"/>
+        <choice value="hpa"/>
+        <choice value="kpa"/>
+        <choice value="pa"/>
+      </choices>
+      <default>'atm'</default>
+      <summary>Atmospheric pressure format</summary>
+      <description>
+        Unit used to display atmospheric pressure: atmospheres, hectopascals,
+        kilopascals or pascals. Values are converted from hectopascals.
+      </description>
+    </key>
+    <key name="temperature-unit" type="s">
+      <choices>
+        <choice value="auto"/>
+        <choice value="celsius"/>
+        <choice value="fahrenheit"/>
+        <choice value="kelvin"/>
+      </choices>
+      <default>'auto'</default>
+      <summary>Temperature unit</summary>
+      <description>
+        Unit used to display temperature. The automatic choice uses degrees
+        Celsius for the metric system and degrees Fahrenheit for the imperial
+        system.
+      </description>
+    </key>
+    <key name="time-format" type="s">
+      <choices>
+        <choice value="system"/>
+        <choice value="24h"/>
+        <choice value="12h"/>
+      </choices>
+      <default>'system'</default>
+      <summary>Clock format</summary>
+      <description>
+        Whether times use the system preference, a 24-hour clock or a 12-hour
+        clock.
+      </description>
+    </key>
+    <key name="language" type="s">
+      <choices>
+        <choice value="system"/>
+        <choice value="es"/>
+        <choice value="en"/>
+      </choices>
+      <default>'system'</default>
+      <summary>Application language</summary>
+      <description>
+        Language used by the interface. The automatic choice follows the
+        system locale: Spanish for Spanish locales, English otherwise.
+      </description>
+    </key>
+  </schema>
+</schemalist>
