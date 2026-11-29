@@ -1,15 +1,13 @@
-//! Colorful weather artwork bundled with the application.
-//!
-//! The icons come from Meteocons (MIT, Bas Milius) and are embedded in the
-//! binary through `include_bytes!`, so they work both from a source checkout
-//! and from a packaged build without installing extra data files.
+//! colorful weather artwork bundled with the application, taken from Meteocons
+//! (MIT, Bas Milius) and embedded with `include_bytes!` so it works from a
+//! source checkout and a packaged build alike
 
 use gtk::gdk;
 use gtk::glib;
 
 use crate::domain::weather::WeatherCode;
 
-/// All bundled icons. Slugs match the filenames in `data/icons/meteocons`.
+/// all bundled icons, slugs match the filenames in `data/icons/meteocons`
 const ASSETS: &[(&str, &[u8])] = &[
     (
         "barometer",
@@ -165,14 +163,14 @@ fn bytes_for(slug: &str) -> Option<&'static [u8]> {
         .map(|(_, bytes)| *bytes)
 }
 
-/// Decodes a bundled slug into a texture.
+/// decodes a bundled slug into a texture
 pub fn texture(slug: &str) -> Option<gdk::Texture> {
     let bytes = bytes_for(slug)?;
     gdk::Texture::from_bytes(&glib::Bytes::from_static(bytes)).ok()
 }
 
-/// Replaces the image contents with a colorful weather icon, falling back to
-/// the Adwaita symbolic icon when the artwork is unavailable.
+/// replaces the image contents with a colorful weather icon, falling back to
+/// the Adwaita symbolic icon when the artwork is unavailable
 pub fn apply_weather(image: &gtk::Image, code: WeatherCode, is_day: bool, size: i32) {
     if let Some(texture) = texture(weather_slug(code, is_day)) {
         image.set_paintable(Some(&texture));
@@ -182,8 +180,9 @@ pub fn apply_weather(image: &gtk::Image, code: WeatherCode, is_day: bool, size: 
     image.set_pixel_size(size);
 }
 
-/// Builds a paintable image from a bundled slug, or a symbolic icon when the
-/// asset cannot be decoded. Never panics: missing artwork degrades gracefully.
+/// builds a paintable image from a bundled slug, or a symbolic icon when the
+/// asset cannot be decoded, missing artwork degrades gracefully instead of
+/// panicking
 pub fn symbol_image(slug: &str, size: i32, fallback: &str) -> gtk::Image {
     if let Some(bytes) = bytes_for(slug) {
         if let Ok(texture) = gdk::Texture::from_bytes(&glib::Bytes::from_static(bytes)) {
@@ -198,12 +197,12 @@ pub fn symbol_image(slug: &str, size: i32, fallback: &str) -> gtk::Image {
     image
 }
 
-/// Colorful icon for a weather code and time of day.
+/// colorful icon for a weather code and time of day
 pub fn weather_image(code: WeatherCode, is_day: bool, size: i32) -> gtk::Image {
     symbol_image(weather_slug(code, is_day), size, code.icon_name(is_day))
 }
 
-/// Maps a WMO weather code to the closest Meteocons artwork.
+/// maps a WMO weather code to the closest Meteocons artwork
 pub fn weather_slug(code: WeatherCode, is_day: bool) -> &'static str {
     match code {
         WeatherCode::ClearSky => {
@@ -281,7 +280,7 @@ pub fn weather_slug(code: WeatherCode, is_day: bool) -> &'static str {
     }
 }
 
-/// CSS class that selects the hero gradient for a weather family.
+/// CSS class that selects the hero gradient for a weather family
 pub fn hero_tone(code: WeatherCode) -> &'static str {
     match code {
         WeatherCode::ClearSky | WeatherCode::MainlyClear => "tone-clear",

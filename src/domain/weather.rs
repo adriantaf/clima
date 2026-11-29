@@ -1,7 +1,6 @@
-/// Weather domain models and Open-Meteo weather-code mappings.
-///
-/// The models are provider-independent. The Open-Meteo client maps its raw
-/// response into these types before they reach the application layer.
+/// weather domain models and Open-Meteo weather-code mappings, kept
+/// provider-independent so the client maps its raw response into these types
+/// before they reach the application layer
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum WeatherCode {
     ClearSky,
@@ -104,7 +103,7 @@ impl WeatherCode {
         }
     }
 
-    /// Short description in the active interface language.
+    /// short description in the active interface language
     pub fn description(self, _is_day: bool) -> &'static str {
         match self {
             Self::ClearSky => t("weather.clear_sky"),
@@ -139,7 +138,7 @@ impl WeatherCode {
         }
     }
 
-    /// Adwaita icon name appropriate for the condition and time of day.
+    /// Adwaita icon name appropriate for the condition and time of day
     pub fn icon_name(self, is_day: bool) -> &'static str {
         match self {
             Self::ClearSky => {
@@ -201,7 +200,7 @@ pub struct CurrentWeather {
     pub cloud_cover: f64,
     pub pressure_msl: f64,
     pub wind_speed: f64,
-    /// Direction the wind comes from, in degrees, when the provider reports it.
+    /// direction the wind comes from, in degrees, when the provider reports it
     pub wind_direction: Option<f64>,
     pub wind_gusts: f64,
 }
@@ -230,7 +229,7 @@ pub struct HourlyForecast {
     pub is_day: bool,
     pub uv_index: f64,
     pub wind_speed: f64,
-    /// Direction the wind comes from, in degrees, when the provider reports it.
+    /// direction the wind comes from, in degrees, when the provider reports it
     pub wind_direction: Option<f64>,
     pub wind_gusts: f64,
     pub cloud_cover: f64,

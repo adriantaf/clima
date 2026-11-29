@@ -11,7 +11,7 @@ use crate::infrastructure::settings::Settings;
 use crate::ui::state::AppState;
 use crate::ui::window::ClimaWindow;
 
-/// Entry point for the GTK application.
+/// entry point for the GTK application
 pub fn run() -> gtk::glib::ExitCode {
     configure_schema_dir();
     init_logging();
@@ -33,9 +33,9 @@ pub fn run() -> gtk::glib::ExitCode {
 
     add_actions(&app);
 
-    // The GTK objects keep the window alive, but the Rust wrapper owns the
-    // background tasks and callbacks. Store it for as long as the application
-    // lives so its handlers are not dropped when `activate` returns.
+    // the GTK objects keep the window alive, but the Rust wrapper owns the
+    // background tasks and callbacks, stored for as long as the application lives
+    // so its handlers are not dropped when `activate` returns
     let main_window: Rc<RefCell<Option<Rc<ClimaWindow>>>> = Rc::new(RefCell::new(None));
 
     app.connect_activate(move |app| {
@@ -61,12 +61,9 @@ pub fn run() -> gtk::glib::ExitCode {
     app.run()
 }
 
-/// Resolves the interface language and applies it to both our dictionary and
-/// the process gettext locale, which is what GTK and libadwaita use.
-///
-/// This must run before any widget exists: the About dialog and other stock
-/// strings are translated when they are built, and setting `LANGUAGE` later
-/// would leave them in the system locale.
+/// resolves the interface language and applies it to our dictionary and the
+/// process gettext locale, and has to run before any widget exists so stock
+/// GTK and libadwaita strings are translated in the right language
 fn configure_language() {
     let language = Settings::new()
         .map(|settings| i18n::Language::from_setting(&settings.language()).resolved())
@@ -77,7 +74,7 @@ fn configure_language() {
     tracing::debug!(?language, "interface language resolved");
 }
 
-/// Loads the application stylesheet on top of the system Adwaita theme.
+/// loads the application stylesheet on top of the system Adwaita theme
 fn load_css() {
     let Some(display) = gtk::gdk::Display::default() else {
         tracing::warn!("no display available; skipping the application stylesheet");
@@ -100,11 +97,9 @@ fn load_css() {
     );
 }
 
-/// Makes the source tree icon theme available to development builds.
-///
-/// Packaged builds install the icons in the system `hicolor` theme, but a
-/// `cargo run` build would otherwise show a missing-image placeholder in the
-/// About dialog.
+/// makes the source tree icon theme available to development builds, because
+/// a `cargo run` build would otherwise show a missing-image placeholder in the
+/// About dialog while packaged builds use the system `hicolor` theme
 fn install_icon_path() {
     let icon_dir = Path::new(env!("CLIMA_ICON_DIR"));
     if !icon_dir.is_dir() {
@@ -144,8 +139,8 @@ fn add_actions(app: &adw::Application) {
     });
     app.add_action(&about_action);
 
-    // App-level preferences action so desktop environments and the D-Bus
-    // activation API can open the dialog directly.
+    // app-level preferences action so desktop environments and the D-Bus
+    // activation API can open the dialog directly
     let preferences_action = gio::SimpleAction::new("preferences", None);
     let app_weak = app.downgrade();
     preferences_action.connect_activate(move |_, _| {
@@ -196,9 +191,8 @@ fn present_startup_error(app: &adw::Application, message: &str) {
     window.present();
 }
 
-/// Makes the development schema available without installing the application.
-///
-/// Packaged builds install the schema system-wide and never take this path.
+/// makes the development schema available without installing the application,
+/// packaged builds install it system-wide and never take this path
 fn configure_schema_dir() {
     if std::env::var_os("GSETTINGS_SCHEMA_DIR").is_some() {
         return;

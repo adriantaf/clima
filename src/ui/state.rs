@@ -15,7 +15,7 @@ use crate::infrastructure::database::locations::{RepositoryError, SqliteLocation
 use crate::infrastructure::settings::{Settings, SettingsError};
 use crate::ui::async_bridge::BackgroundTask;
 
-/// Error produced while preparing the application services.
+/// error produced while preparing the application services
 #[derive(Debug, thiserror::Error)]
 pub enum AppStateError {
     #[error("could not open the database: {0}")]
@@ -31,7 +31,7 @@ pub enum AppStateError {
 }
 
 impl AppStateError {
-    /// A short, user-facing explanation in Spanish.
+    /// a short, user-facing explanation in Spanish
     pub fn user_message(&self) -> String {
         match self {
             Self::Database(_) => t("locations.error.db").to_string(),
@@ -43,7 +43,7 @@ impl AppStateError {
     }
 }
 
-/// Long-lived services shared by the windows and dialogs.
+/// long-lived services shared by the windows and dialogs
 pub struct AppState {
     pub locations: Arc<LocationService>,
     pub weather: Arc<WeatherService>,
@@ -60,8 +60,8 @@ impl AppState {
             .build()?;
 
         let settings = Settings::new()?;
-        // The interface language is resolved once in `app::run`, before GTK
-        // starts, so the geocoding service and libadwaita agree with it.
+        // the interface language is resolved once in `app::run`, before GTK starts, so
+        // the geocoding service and libadwaita agree with it
         let language = crate::i18n::current().setting_value().to_string();
         let gateway = OpenMeteoGeocoding::new()?;
         let repository = SqliteLocationRepository::open(&config::database_path())?;
@@ -87,8 +87,8 @@ impl AppState {
         }))
     }
 
-    /// Runs a future on the Tokio runtime and delivers the result on the GTK
-    /// main context.
+    /// runs a future on the Tokio runtime and delivers the result on the GTK
+    /// main context
     pub fn spawn<F, T, C>(&self, future: F, callback: C) -> BackgroundTask
     where
         F: Future<Output = T> + Send + 'static,
@@ -98,10 +98,9 @@ impl AppState {
         BackgroundTask::spawn(self.runtime.handle(), future, callback)
     }
 
-    /// Refreshes the provider names of saved locations in the given language.
-    ///
-    /// The task is detached: the preferences dialog can close while it is
-    /// still running, and failures only leave the previous names in place.
+    /// refreshes the provider names of saved locations in the given language, the
+    /// task is detached because the preferences dialog can close while it runs and
+    /// failures just leave the previous names in place
     pub fn relocalize_locations(&self, language: &str) {
         let locations = Arc::clone(&self.locations);
         let language = language.to_string();

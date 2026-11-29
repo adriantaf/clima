@@ -15,7 +15,7 @@ pub enum SettingsError {
 }
 
 impl SettingsError {
-    /// A short, user-facing explanation in Spanish.
+    /// a short, user-facing explanation in Spanish
     pub fn user_message(&self) -> String {
         match self {
             Self::Unavailable | Self::MissingSchema => t("locations.error.settings").to_string(),
@@ -24,7 +24,7 @@ impl SettingsError {
     }
 }
 
-/// Thin wrapper around the application GSettings.
+/// thin wrapper around the application GSettings
 #[derive(Clone)]
 pub struct Settings {
     settings: gio::Settings,
@@ -56,7 +56,7 @@ impl Settings {
             })
     }
 
-    /// Preferred unit system, stored as `metric` or `imperial`.
+    /// preferred unit system, stored as `metric` or `imperial`
     pub fn units(&self) -> String {
         self.settings.string("units").to_string()
     }
@@ -68,7 +68,7 @@ impl Settings {
         })
     }
 
-    /// Minutes between automatic refreshes, or zero when disabled.
+    /// minutes between automatic refreshes, or zero when disabled
     pub fn refresh_minutes(&self) -> i32 {
         self.settings.int("refresh-minutes").clamp(0, 180)
     }
@@ -82,7 +82,7 @@ impl Settings {
             })
     }
 
-    /// Preferred atmospheric pressure format, stored as a choice key.
+    /// preferred atmospheric pressure format, stored as a choice key
     pub fn pressure_unit(&self) -> String {
         self.settings.string("pressure-unit").to_string()
     }
@@ -96,7 +96,7 @@ impl Settings {
             })
     }
 
-    /// Preferred temperature unit, stored as a choice key.
+    /// preferred temperature unit, stored as a choice key
     pub fn temperature_unit(&self) -> String {
         self.settings.string("temperature-unit").to_string()
     }
@@ -110,7 +110,7 @@ impl Settings {
             })
     }
 
-    /// Preferred interface language, stored as a choice key.
+    /// preferred interface language, stored as a choice key
     pub fn language(&self) -> String {
         self.settings.string("language").to_string()
     }
@@ -124,7 +124,7 @@ impl Settings {
             })
     }
 
-    /// Clock format: `system`, `24h` or `12h`.
+    /// clock format: `system`, `24h` or `12h`
     pub fn time_format(&self) -> String {
         self.settings.string("time-format").to_string()
     }

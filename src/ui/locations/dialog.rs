@@ -9,12 +9,9 @@ use crate::ui::locations::search_view::SearchView;
 use crate::ui::locations::{ActivateCallback, ChangedCallback, NotifyCallback};
 use crate::ui::state::AppState;
 
-/// The modal location selector and the view objects backing it.
-///
-/// The GTK widgets already keep their own state alive, but the `Rc` view
-/// wrappers own the background tasks and the signal callbacks. Keeping them
-/// next to the dialog ensures they outlive the `build` call without creating a
-/// reference cycle back to the dialog.
+/// the modal location selector and the view objects backing it, which own the
+/// background tasks and signal callbacks and sit next to the dialog so they
+/// outlive the `build` call without a reference cycle back to the dialog
 pub struct LocationDialog {
     dialog: adw::Dialog,
     _search_view: Rc<SearchView>,
@@ -22,11 +19,9 @@ pub struct LocationDialog {
 }
 
 impl LocationDialog {
-    /// Builds the modal location selector.
-    ///
-    /// The dialog contains two views: place search and manual coordinates. Both
-    /// views persist their selection through the application service and then
-    /// invoke the supplied callback.
+    /// builds the modal location selector with its two views, place search and
+    /// manual coordinates, both persist their selection through the application
+    /// service and then invoke the supplied callback
     pub fn build(state: Rc<AppState>, on_changed: ChangedCallback) -> Self {
         let dialog = adw::Dialog::new();
         dialog.set_title(t("locations.add"));
@@ -71,15 +66,17 @@ impl LocationDialog {
             CoordinatesView::new(Rc::clone(&state), activate, Rc::clone(&notify));
 
         let stack = adw::ViewStack::new();
-        stack.add_titled(
+        stack.add_titled_with_icon(
             search_view.widget(),
             Some("search"),
             t("locations.search.button"),
+            "system-search-symbolic",
         );
-        stack.add_titled(
+        stack.add_titled_with_icon(
             coordinates_view.widget(),
             Some("coordinates"),
             t("locations.coords.title"),
+            "mark-location-symbolic",
         );
 
         let switcher = adw::ViewSwitcher::new();

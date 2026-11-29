@@ -11,7 +11,7 @@ use crate::ui::async_bridge::BackgroundTask;
 use crate::ui::locations::{ActivateCallback, ChangedCallback, NotifyCallback};
 use crate::ui::state::AppState;
 
-/// The debounced search interface, including the list of saved locations.
+/// the debounced search interface, including the list of saved locations
 pub struct SearchView {
     root: gtk::Box,
     entry: gtk::SearchEntry,

@@ -10,7 +10,7 @@ use crate::ui::async_bridge::BackgroundTask;
 use crate::ui::locations::{ActivateCallback, NotifyCallback};
 use crate::ui::state::AppState;
 
-/// Form used to add a location from a latitude/longitude pair.
+/// form used to add a location from a latitude/longitude pair
 pub struct CoordinatesView {
     root: gtk::ScrolledWindow,
     latitude_row: adw::EntryRow,

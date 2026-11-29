@@ -6,10 +6,10 @@ use std::rc::Rc;
 
 use crate::domain::location::Location;
 
-/// Called when the user chooses a location. Implementations persist the
-/// selection and close the dialog.
+/// called when the user chooses a location, implementations persist the
+/// selection and close the dialog
 pub type ActivateCallback = Rc<dyn Fn(Location)>;
-/// Shows a transient message inside the locations dialog.
+/// shows a transient message inside the locations dialog
 pub type NotifyCallback = Rc<dyn Fn(&str)>;
-/// Called when the set of saved locations or the active location changes.
+/// called when the set of saved locations or the active location changes
 pub type ChangedCallback = Rc<dyn Fn()>;

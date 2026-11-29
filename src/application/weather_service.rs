@@ -8,7 +8,7 @@ use crate::i18n::t;
 use crate::infrastructure::api::forecast::{ForecastError, ForecastGateway};
 use crate::infrastructure::database::forecast_cache::{CachedForecast, ForecastCacheRepository};
 
-/// Result of loading a forecast, including cache status for the UI.
+/// result of loading a forecast, including cache status for the UI
 #[derive(Debug, Clone)]
 pub struct ForecastResult {
     pub forecast: WeatherForecast,
@@ -255,7 +255,7 @@ mod tests {
         let gateway = Arc::new(FailingGateway);
         let cache_repo = Arc::new(SqliteForecastCacheRepository::in_memory().expect("cache"));
 
-        // Seed an expired cache entry.
+        // seed an expired cache entry
         let forecast = WeatherForecast {
             location_id: 1,
             timezone: "UTC".to_string(),

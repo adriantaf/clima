@@ -1,9 +1,6 @@
-//! Minimal internationalisation for Clima.
-//!
-//! Only Spanish and English are supported. The active language is resolved once
-//! from the user's preference (or the system locale) and stored in a global cell
-//! so every module can call [`t`] without threading a context through the whole
-//! UI.
+//! tiny i18n layer for Clima: only Spanish and English, resolved once from the
+//! user preference or the system locale and kept in a global cell so any module
+//! can call [`t`] without passing a context around
 
 use std::cell::Cell;
 
@@ -32,7 +29,7 @@ impl Language {
         }
     }
 
-    /// Resolves `System` into a concrete language using the system locale.
+    /// resolves `System` into a concrete language from the system locale
     pub fn resolved(self) -> Self {
         match self {
             Self::System if system_is_spanish() => Self::Spanish,
@@ -46,13 +43,13 @@ thread_local! {
     static CURRENT: Cell<Language> = const { Cell::new(Language::Spanish) };
 }
 
-/// Sets the active language. Call once at startup (and after a preference change
-/// if live switching is ever implemented).
+/// sets the active language, meant to be called once at startup and again
+/// after a preference change if live switching is ever implemented
 pub fn set_language(language: Language) {
     CURRENT.with(|cell| cell.set(language.resolved()));
 }
 
-/// Returns the active concrete language.
+/// returns the active concrete language
 pub fn current() -> Language {
     CURRENT.with(|cell| cell.get())
 }
@@ -61,7 +58,7 @@ pub fn is_spanish() -> bool {
     matches!(current(), Language::Spanish)
 }
 
-/// Two-letter code used by the Open-Meteo geocoding API.
+/// two-letter code used by the Open-Meteo geocoding API
 pub fn language_code() -> &'static str {
     match current() {
         Language::Spanish => "es",
@@ -69,17 +66,14 @@ pub fn language_code() -> &'static str {
     }
 }
 
-/// Makes the process-wide gettext locale follow the active interface language.
-///
-/// Our own strings come from [`t`], but widgets provided by GTK and libadwaita
-/// (the About dialog, stock tooltips and labels) are translated by gettext from
-/// the process locale. Setting `LANGUAGE` before GTK initialises keeps both in
-/// sync, so an English interface never shows Spanish library strings.
+/// makes the process-wide gettext locale follow the active interface language,
+/// so the About dialog and other stock GTK and libadwaita strings match our
+/// own instead of falling back to the system locale
 pub fn install_process_locale() {
     std::env::set_var("LANGUAGE", language_code());
 }
 
-/// Translates a key. Falls back to the key itself when it is unknown.
+/// translates a key, falling back to the key itself when it is unknown
 pub fn t(key: &str) -> &'static str {
     for (candidate, es, en) in TRANSLATIONS {
         if *candidate == key {
@@ -90,8 +84,8 @@ pub fn t(key: &str) -> &'static str {
             };
         }
     }
-    // Leak is acceptable: this only happens for genuinely unknown keys and the
-    // string is tiny.
+    // leak is acceptable: this only happens for genuinely unknown keys and the
+    // string is tiny
     Box::leak(key.to_string().into_boxed_str())
 }
 
@@ -106,7 +100,7 @@ fn system_is_spanish() -> bool {
             if code == "es" || code.starts_with("es") {
                 return true;
             }
-            // Any concrete non-Spanish locale means English.
+            // any concrete non-Spanish locale means English
             if !code.is_empty() {
                 return false;
             }
@@ -115,7 +109,7 @@ fn system_is_spanish() -> bool {
     false
 }
 static TRANSLATIONS: &[(&str, &str, &str)] = &[
-    // ---- Application / window ----
+    // ---- application / window ----
     ("app.name", "Clima", "Clima"),
     ("window.menu.preferences", "Preferencias", "Preferences"),
     ("window.menu.about", "Acerca de Clima", "About Clima"),
@@ -129,7 +123,7 @@ static TRANSLATIONS: &[(&str, &str, &str)] = &[
     ),
     ("app.startup.error.close", "Cerrar", "Close"),
     ("window.location.preferences", "Preferencias", "Preferences"),
-    // ---- Sidebar ----
+    // ---- sidebar ----
     ("sidebar.title", "Ubicaciones", "Locations"),
     (
         "sidebar.empty",
@@ -142,7 +136,7 @@ static TRANSLATIONS: &[(&str, &str, &str)] = &[
         "Open-Meteo data · Meteocons icons",
     ),
     ("sidebar.preferences", "Preferencias", "Preferences"),
-    // ---- Dashboard ----
+    // ---- dashboard ----
     ("dashboard.hero.feels", "Sensación {}", "Feels like {}"),
     (
         "dashboard.hero.range",
@@ -220,7 +214,7 @@ static TRANSLATIONS: &[(&str, &str, &str)] = &[
     ),
     ("dashboard.now", "Ahora", "Now"),
     ("dashboard.tomorrow", "Mañana", "Tomorrow"),
-    // ---- Units / preferences ----
+    // ---- units / preferences ----
     ("units.metric", "Métrico (km/h, mm)", "Metric (km/h, mm)"),
     ("units.imperial", "Imperial (mph, in)", "Imperial (mph, in)"),
     ("units.temperature", "Temperatura", "Temperature"),
@@ -309,7 +303,7 @@ static TRANSLATIONS: &[(&str, &str, &str)] = &[
         "Reinicia la aplicación para aplicar el idioma.",
         "Restart the application to apply the language.",
     ),
-    // ---- Locations dialog ----
+    // ---- locations dialog ----
     ("locations.add", "Añadir ubicación", "Add location"),
     (
         "locations.search.placeholder",
@@ -419,9 +413,9 @@ static TRANSLATIONS: &[(&str, &str, &str)] = &[
         "a stored location contains invalid data",
         "a stored location contains invalid data",
     ),
-    // ---- Weather codes (short) ----
+    // ---- weather codes (short) ----
     ("weather.unknown", "Desconocido", "Unknown"),
-    // ---- Units ----
+    // ---- units ----
     ("units.hpa", "hPa", "hPa"),
     ("units.kpa", "kPa", "kPa"),
     ("units.pa", "Pa", "Pa"),
@@ -435,10 +429,10 @@ static TRANSLATIONS: &[(&str, &str, &str)] = &[
     ("units.celsius", "°C", "°C"),
     ("units.fahrenheit", "°F", "°F"),
     ("units.kelvin", "K", "K"),
-    // ---- Weekdays ----
+    // ---- weekdays ----
     ("weekday.today", "Hoy", "Today"),
     ("weekday.tomorrow", "Mañana", "Tomorrow"),
-    // ---- Errors generic ----
+    // ---- generic errors ----
     (
         "error.network",
         "Sin conexión a internet",
@@ -529,7 +523,7 @@ static TRANSLATIONS: &[(&str, &str, &str)] = &[
     ("locations.geocoding", "Geocodificación:", "Geocoding:"),
     ("locations.deleted", "Ubicación eliminada", "Location removed"),
     ("window.refresh", "Actualizar", "Refresh"),
-    // ---- Weather conditions ----
+    // ---- weather conditions ----
     ("weather.clear_sky", "Despejado", "Clear"),
     ("weather.mainly_clear", "Mayormente despejado", "Mostly clear"),
     ("weather.partly_cloudy", "Parcialmente nublado", "Partly cloudy"),
@@ -596,7 +590,7 @@ static TRANSLATIONS: &[(&str, &str, &str)] = &[
     ("uv.high", "Alto", "High"),
     ("uv.very_high", "Muy alto", "Very high"),
     ("uv.extreme", "Extremo", "Extreme"),
-    // ---- Compass points ----
+    // ---- compass points ----
     ("cardinal.n", "N", "N"),
     ("cardinal.ne", "NE", "NE"),
     ("cardinal.e", "E", "E"),
@@ -605,7 +599,7 @@ static TRANSLATIONS: &[(&str, &str, &str)] = &[
     ("cardinal.sw", "SO", "SW"),
     ("cardinal.w", "O", "W"),
     ("cardinal.nw", "NO", "NW"),
-    // ---- Window states and remaining labels ----
+    // ---- window states and remaining labels ----
     (
         "window.empty.description",
         "Busca una ciudad o introduce coordenadas para empezar.",
@@ -673,7 +667,7 @@ mod tests {
 
     #[test]
     fn system_resolution_picks_spanish_for_es_locale() {
-        // Force the environment for this test only.
+        // force the environment for this test only
         std::env::set_var("LANG", "es_MX.UTF-8");
         std::env::remove_var("LC_ALL");
         std::env::remove_var("LC_MESSAGES");

@@ -1,8 +1,6 @@
-//! Sidebar listing the saved locations.
-//!
-//! The sidebar owns the list widget and reloads it from the location service.
-//! Selecting a row is reported through a callback so the window can switch the
-//! active location without the sidebar knowing about weather loading.
+//! sidebar listing the saved locations, it owns the list widget and reloads it
+//! from the location service while selection is reported through a callback so
+//! the window can switch the active location
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -72,23 +70,10 @@ impl SidebarView {
         footer.set_margin_start(12);
         footer.set_margin_end(12);
 
-        let preferences = gtk::Button::builder()
-            .label(t("sidebar.preferences"))
-            .icon_name("emblem-system-symbolic")
-            .halign(gtk::Align::Start)
-            .build();
-        preferences.add_css_class("flat");
-        preferences.set_action_name(Some("win.preferences"));
-        preferences.set_tooltip_text(Some(&format!("{} (Ctrl+,)", t("sidebar.preferences"))));
-        preferences.set_margin_start(6);
-        preferences.set_margin_end(6);
-        preferences.set_margin_bottom(8);
-
         let body = gtk::Box::new(gtk::Orientation::Vertical, 0);
         body.append(&empty);
         body.append(&scrolled);
         body.append(&footer);
-        body.append(&preferences);
 
         let root = adw::ToolbarView::new();
         root.add_top_bar(&header);
@@ -137,7 +122,7 @@ impl SidebarView {
         self.root.upcast_ref()
     }
 
-    /// Reloads the saved locations from the database.
+    /// reloads the saved locations from the database
     pub fn reload(self: &Rc<Self>) {
         self.task.borrow_mut().take();
         let service = Arc::clone(&self.state.locations);
@@ -160,7 +145,7 @@ impl SidebarView {
         *self.task.borrow_mut() = Some(task);
     }
 
-    /// Highlights the row that matches the active location.
+    /// highlights the row that matches the active location
     pub fn set_active(&self, id: Option<i64>) {
         let Some(id) = id else {
             return;

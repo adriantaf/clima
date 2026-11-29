@@ -8,12 +8,12 @@ use crate::i18n::t;
 use crate::ui::icons;
 use crate::ui::units::DisplayOptions;
 
-/// Maximum width of the dashboard content, in pixels.
+/// maximum width of the dashboard content, in pixels
 const CONTENT_MAX_WIDTH: i32 = 1000;
-/// Number of hourly entries shown in the strip and the chart.
+/// number of hourly entries shown in the strip and the chart
 const VISIBLE_HOURS: usize = 24;
 
-/// Width of the chart plot margins. Shared with the click handler.
+/// width of the chart plot margins, shared with the click handler
 const CHART_MARGIN_LEFT: f64 = 38.0;
 const CHART_MARGIN_RIGHT: f64 = 38.0;
 
@@ -69,7 +69,7 @@ impl DashboardView {
         content.set_margin_start(20);
         content.set_margin_end(20);
 
-        // ---- Hero: current conditions -------------------------------------
+        // ---- hero: current conditions -------------------------------------
         let hero = gtk::Box::new(gtk::Orientation::Vertical, 14);
         hero.add_css_class("weather-hero");
         hero.add_css_class("tone-clear");
@@ -133,13 +133,6 @@ impl DashboardView {
         hero_main.append(&current_icon);
         hero.append(&hero_main);
 
-        // Current-condition details live inside the hero, below the summary, so
-        // the most relevant numbers share one large container.
-        let divider = gtk::Separator::new(gtk::Orientation::Horizontal);
-        divider.add_css_class("hero-divider");
-        divider.set_margin_top(4);
-        hero.append(&divider);
-
         let details = gtk::FlowBox::new();
         details.add_css_class("hero-details");
         details.set_selection_mode(gtk::SelectionMode::None);
@@ -165,7 +158,7 @@ impl DashboardView {
         let (uv_tile, detail_uv, detail_uv_note) =
             hero_detail_tile("weather-clear-symbolic", t("dashboard.hero.uv"), "—", "—");
         let (pressure_tile, detail_pressure, _) = hero_detail_tile(
-            "speedometer-symbolic",
+            "power-profile-performance-symbolic",
             t("dashboard.hero.pressure"),
             "—",
             t("dashboard.hero.pressure.note"),
@@ -197,7 +190,7 @@ impl DashboardView {
         hero.append(&details);
         content.append(&hero);
 
-        // ---- Hourly and wind ----------------------------------------------
+        // ---- hourly and wind ----------------------------------------------
         let forecast_card = gtk::Box::new(gtk::Orientation::Vertical, 12);
         forecast_card.add_css_class("clima-card");
 
@@ -247,7 +240,7 @@ impl DashboardView {
         forecast_card.append(&forecast_stack);
         content.append(&forecast_card);
 
-        // ---- Chart --------------------------------------------------------
+        // ---- chart --------------------------------------------------------
         let chart_card = gtk::Box::new(gtk::Orientation::Vertical, 10);
         chart_card.add_css_class("clima-card");
 
@@ -341,13 +334,13 @@ impl DashboardView {
         chart_card.append(&selected_label);
         content.append(&chart_card);
 
-        // ---- Daily --------------------------------------------------------
+        // ---- daily --------------------------------------------------------
         let daily_card = section_card(t("dashboard.daily.title"), t("dashboard.daily.subtitle"));
         let daily_box = gtk::Box::new(gtk::Orientation::Vertical, 0);
         daily_card.append(&daily_box);
         content.append(&daily_card);
 
-        // ---- Footer -------------------------------------------------------
+        // ---- footer -------------------------------------------------------
         let footer = gtk::Box::new(gtk::Orientation::Horizontal, 6);
         footer.set_margin_top(4);
         let cache_dot = gtk::Label::new(Some("●"));
@@ -448,7 +441,7 @@ impl DashboardView {
     ) {
         self.display.set(display);
 
-        // ---- Hero ---------------------------------------------------------
+        // ---- hero ---------------------------------------------------------
         self.hero_location.set_label(location_name);
         for tone in HERO_TONES {
             self.hero.remove_css_class(tone);
@@ -490,7 +483,7 @@ impl DashboardView {
             );
         }
 
-        // ---- Hourly -------------------------------------------------------
+        // ---- hourly -------------------------------------------------------
         while let Some(child) = self.hourly_box.first_child() {
             self.hourly_box.remove(&child);
         }
@@ -499,7 +492,7 @@ impl DashboardView {
                 .append(&hourly_item(hour, index == 0, display));
         }
 
-        // ---- Wind ---------------------------------------------------------
+        // ---- wind ---------------------------------------------------------
         while let Some(child) = self.wind_box.first_child() {
             self.wind_box.remove(&child);
         }
@@ -518,7 +511,7 @@ impl DashboardView {
             self.forecast_stack.set_visible_child_name("hourly");
         }
 
-        // ---- Daily --------------------------------------------------------
+        // ---- daily --------------------------------------------------------
         while let Some(child) = self.daily_box.first_child() {
             self.daily_box.remove(&child);
         }
@@ -534,7 +527,7 @@ impl DashboardView {
             }
         }
 
-        // ---- Details ------------------------------------------------------
+        // ---- details ------------------------------------------------------
         let current_visibility = visible_hours(forecast)
             .first()
             .map(|hour| hour.visibility / 1000.0)
@@ -574,7 +567,7 @@ impl DashboardView {
             ));
         }
 
-        // ---- Chart --------------------------------------------------------
+        // ---- chart --------------------------------------------------------
         *self.chart_data.borrow_mut() = Some(forecast.clone());
         *self.selected_hour.borrow_mut() = 0;
         if let Some(hour) = visible_hours(forecast).first() {
@@ -583,7 +576,7 @@ impl DashboardView {
         }
         self.chart.queue_draw();
 
-        // ---- Cache status -------------------------------------------------
+        // ---- cache status -------------------------------------------------
         for state in CACHE_STATES {
             self.cache_dot.remove_css_class(state);
             self.cache_status.remove_css_class(state);
@@ -602,7 +595,7 @@ impl DashboardView {
 }
 
 // -------------------------------------------------------------------------
-// Widget builders
+// widget builders
 // -------------------------------------------------------------------------
 
 fn hero_detail_tile(
@@ -722,7 +715,7 @@ fn wind_direction_icon(bearing: f64, size: i32) -> gtk::DrawingArea {
         let cy = height as f64 / 2.0;
         let radius = (size as f64 / 2.0) - 2.0;
 
-        // Soft chip background.
+        // soft chip background
         cr.set_source_rgba(r, g, b, 0.08);
         cr.arc(cx, cy, radius, 0.0, std::f64::consts::TAU);
         cr.fill().ok();
@@ -731,7 +724,7 @@ fn wind_direction_icon(bearing: f64, size: i32) -> gtk::DrawingArea {
         cr.arc(cx, cy, radius, 0.0, std::f64::consts::TAU);
         cr.stroke().ok();
 
-        // Arrow pointing toward the origin of the wind.
+        // arrow pointing toward the origin of the wind
         let _ = cr.save();
         cr.translate(cx, cy);
         cr.rotate(angle);
@@ -788,8 +781,8 @@ fn legend_item(class: &str, text: &str) -> gtk::Box {
     item
 }
 
-/// Weather artwork sits on a soft circular chip so the white clouds remain
-/// legible on light backgrounds without losing the colorful Meteocons style.
+/// weather artwork sits on a soft circular chip so the white clouds remain
+/// legible on light backgrounds without losing the colorful Meteocons style
 fn weather_icon_chip(code: WeatherCode, is_day: bool, size: i32) -> gtk::Box {
     let chip = gtk::Box::new(gtk::Orientation::Vertical, 0);
     chip.add_css_class("weather-icon-chip");
@@ -938,10 +931,10 @@ fn range_bar(min: f64, max: f64, global_min: f64, global_max: f64) -> gtk::Drawi
 }
 
 // -------------------------------------------------------------------------
-// Data helpers
+// data helpers
 // -------------------------------------------------------------------------
 
-/// Index of the hourly entry that matches the current local hour.
+/// index of the hourly entry that matches the current local hour
 fn current_hour_index(forecast: &WeatherForecast) -> usize {
     let Some(prefix) = forecast.current.time.get(0..13) else {
         return 0;
@@ -953,7 +946,7 @@ fn current_hour_index(forecast: &WeatherForecast) -> usize {
         .unwrap_or(0)
 }
 
-/// Hourly slice starting at the current local hour.
+/// hourly slice starting at the current local hour
 fn visible_hours(forecast: &WeatherForecast) -> &[HourlyForecast] {
     let start = current_hour_index(forecast);
     let end = (start + VISIBLE_HOURS).min(forecast.hourly.len());
@@ -1006,7 +999,7 @@ fn weekday_short(date: &str) -> Option<&'static str> {
         return None;
     }
 
-    // Sakamoto's algorithm. 0 is Sunday.
+    // Sakamoto's algorithm, 0 is Sunday
     const OFFSETS: [i32; 12] = [0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4];
     let year = if month < 3 { year - 1 } else { year };
     let index =
@@ -1072,7 +1065,7 @@ fn draw_chart(
         return;
     }
 
-    // Horizontal grid.
+    // horizontal grid
     cr.set_line_width(1.0);
     for step in 0..=3 {
         let y = margin_top + plot_h * step as f64 / 3.0;
@@ -1110,7 +1103,7 @@ fn draw_chart(
     let slot = plot_w / count as f64;
     let bar_width = (slot * 0.34).clamp(3.0, 13.0);
 
-    // Precipitation bars, drawn behind the temperature curve.
+    // precipitation bars, drawn behind the temperature curve
     for (index, hour) in hourly.iter().enumerate() {
         if hour.precipitation <= 0.0 {
             continue;
@@ -1141,7 +1134,7 @@ fn draw_chart(
         (x, y)
     };
 
-    // Soft area under the temperature line.
+    // soft area under the temperature line
     let (first_x, _) = point(0, &hourly[0]);
     let (last_x, _) = point(count - 1, &hourly[count - 1]);
     cr.move_to(first_x, margin_top + plot_h);
@@ -1157,7 +1150,7 @@ fn draw_chart(
     cr.set_source(&fill).ok();
     cr.fill().ok();
 
-    // Temperature line.
+    // temperature line
     cr.set_source_rgb(1.0, 0.62, 0.18);
     cr.set_line_width(2.6);
     cr.set_line_join(gtk::cairo::LineJoin::Round);
@@ -1172,7 +1165,7 @@ fn draw_chart(
     }
     cr.stroke().ok();
 
-    // Selected hour marker.
+    // selected hour marker
     if selected < count {
         let (x, _) = point(selected, &hourly[selected]);
         cr.set_source_rgba(fg_r, fg_g, fg_b, 0.22);
@@ -1201,7 +1194,7 @@ fn draw_chart(
         }
     }
 
-    // Axis labels.
+    // axis labels
     cr.set_font_size(10.0);
     cr.set_source_rgba(fg_r, fg_g, fg_b, 0.55);
     draw_text_right(

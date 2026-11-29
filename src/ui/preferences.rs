@@ -1,4 +1,4 @@
-//! Preferences dialog: units, formats, automatic refresh and credits.
+//! preferences dialog: units, formats, automatic refresh and credits
 
 use std::rc::Rc;
 
@@ -8,20 +8,20 @@ use crate::i18n::t;
 use crate::ui::state::AppState;
 use crate::ui::units::Units;
 
-/// Available automatic refresh intervals, in minutes. Zero means manual only.
+/// available automatic refresh intervals, in minutes, zero means manual only
 const REFRESH_MINUTES: [i32; 4] = [15, 30, 60, 0];
 
 const TEMPERATURE_VALUES: [&str; 4] = ["auto", "celsius", "fahrenheit", "kelvin"];
 
 const LANGUAGE_VALUES: [&str; 3] = ["system", "es", "en"];
 
-/// Atmospheric pressure formats, stored value first and label second.
+/// atmospheric pressure formats, stored value first and label second
 const PRESSURE_VALUES: [&str; 4] = ["atm", "hpa", "kpa", "pa"];
 
 const TIME_VALUES: [&str; 3] = ["system", "24h", "12h"];
 
-/// Builds the preferences dialog. The callback runs after a setting that
-/// affects the dashboard changes.
+/// builds the preferences dialog, the callback runs after a setting that
+/// affects the dashboard changes
 pub fn build(state: Rc<AppState>, on_changed: Rc<dyn Fn()>) -> adw::PreferencesDialog {
     let dialog = adw::PreferencesDialog::builder()
         .title(t("preferences.title"))

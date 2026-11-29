@@ -5,7 +5,7 @@ libadwaita.
 
 > **Status:** functional preview. Location management, Open-Meteo forecasts,
 > caching, the full weather dashboard and preferences are implemented.
-> Installation packages are not published yet.
+> The Debian package is not published yet.
 
 ## Features
 
@@ -41,8 +41,8 @@ Open-Meteo. Weather data is also provided by Open-Meteo.
 
 ## Installation
 
-Both installation packages are still **not published**. They can be built and
-tested locally on the same machine where the sources live.
+The Debian package is still **not published**. It can be built and tested
+locally on the same machine where the sources live.
 
 ### Debian or Ubuntu
 
@@ -59,24 +59,6 @@ sudo apt install ./target/debian/clima_0.1.0-1_amd64.deb
 clima
 sudo apt remove clima
 ```
-
-### Flatpak
-
-The Flatpak build is not submitted to Flathub yet. The manifest is kept in the
-sources as `io.github.adriantaf.Clima.yml`.
-
-To build the Flatpak locally (no root required):
-
-```sh
-flatpak install -y flathub org.flatpak.Builder
-flatpak install --user -y flathub org.gnome.Platform//51 org.gnome.Sdk//51 org.freedesktop.Sdk.Extension.rust-stable
-flatpak run --command= flathub-build org.flatpak.Builder --install \
-  io.github.adriantaf.Clima.yml
-flatpak run io.github.adriantaf.Clima
-```
-
-See [PACKAGING.md](PACKAGING.md) for the full local build, lint and Flathub
-submission instructions.
 
 ### From source
 
@@ -150,11 +132,9 @@ cargo test
 
 ## Packaging
 
-The project carries a Debian package manifest in `Cargo.toml` and a Flatpak
-manifest at the repository root. Both are prepared but not yet published.
-
-See [PACKAGING.md](PACKAGING.md) for build, validation, local packaging and
-Flathub submission instructions.
+The project carries a Debian package manifest in `Cargo.toml`. The package is
+prepared but not yet published. See the Debian installation instructions above
+to build it locally.
 
 ## Project layout
 

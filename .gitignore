@@ -1,13 +1,6 @@
-
 #Rust
 /target/
 **/*.rs.bk
-
-#Flatpak
-/.flatpak-builder/
-/build-dir/
-/repo/
-*.flatpak
 
 #GNOME
 /data/schemas/gschemas.compiled

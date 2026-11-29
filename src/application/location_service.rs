@@ -10,7 +10,7 @@ use crate::i18n::t;
 use crate::infrastructure::api::geocoding::{GeocodingError, GeocodingGateway, SearchQuery};
 use crate::infrastructure::database::locations::{LocationRepository, RepositoryError};
 
-/// Errors returned by the location application service.
+/// errors returned by the location application service
 #[derive(Debug, thiserror::Error)]
 pub enum LocationError {
     #[error("the search query is too short")]
@@ -28,7 +28,7 @@ pub enum LocationError {
 }
 
 impl LocationError {
-    /// A short, user-facing explanation in Spanish.
+    /// a short, user-facing explanation in Spanish
     pub fn user_message(&self) -> String {
         match self {
             Self::QueryTooShort => {
@@ -45,11 +45,9 @@ impl LocationError {
     }
 }
 
-/// Location use cases shared by the user interface.
-///
-/// The service owns the provider client and the local repository. Both are
-/// thread-safe, and every blocking database operation is moved off the async
-/// executor with [`tokio::task::spawn_blocking`].
+/// location use cases shared by the user interface, the service owns the
+/// provider client and the local repository and moves every blocking database
+/// operation off the async executor with [`tokio::task::spawn_blocking`]
 pub struct LocationService {
     gateway: Arc<dyn GeocodingGateway>,
     repository: Arc<dyn LocationRepository>,
@@ -74,10 +72,8 @@ impl LocationService {
         }
     }
 
-    /// Searches for places matching `text`.
-    ///
-    /// Results are cached in memory for a short period to avoid repeated
-    /// requests while the user types and deletes characters.
+    /// searches for places matching `text`, caching results in memory for a short
+    /// while to avoid repeated requests as the user types and deletes characters
     pub async fn search(&self, text: &str) -> Result<Vec<LocationCandidate>, LocationError> {
         let query = normalize_query(text);
         let length = query.chars().count();
@@ -106,8 +102,8 @@ impl LocationService {
         Ok(results)
     }
 
-    /// Persists a geocoding result, reusing an existing row when the provider
-    /// identifier is already known.
+    /// persists a geocoding result, reusing an existing row when the provider
+    /// identifier is already known
     pub async fn save_candidate(
         &self,
         candidate: &LocationCandidate,
@@ -132,8 +128,8 @@ impl LocationService {
 
             match repository.insert(new_location) {
                 Ok(location) => Ok(location),
-                // A concurrent request may have inserted the same place after
-                // our lookup. Reuse it instead of surfacing a database error.
+                // a concurrent request may have inserted the same place after our lookup,
+                // reuse it instead of surfacing a database error
                 Err(insert_error) => match find_existing(repository.as_ref()) {
                     Ok(Some(existing)) => Ok(existing),
                     _ => Err(insert_error.into()),
@@ -143,9 +139,8 @@ impl LocationService {
         .await
     }
 
-    /// Creates (or reuses) a location defined by raw coordinates.
-    ///
-    /// When `name` is empty the formatted coordinates become the display name.
+    /// creates (or reuses) a location defined by raw coordinates, an empty `name`
+    /// falls back to the formatted coordinates
     pub async fn add_by_coordinates(
         &self,
         name: Option<&str>,
@@ -178,7 +173,7 @@ impl LocationService {
 
             match repository.insert(new_location) {
                 Ok(location) => Ok(location),
-                // Two quick submissions can race here. Keep the row that won.
+                // two quick submissions can race here, keep the row that won
                 Err(insert_error) => match repository.find_by_coordinates(coordinates) {
                     Ok(Some(existing)) => Ok(existing),
                     _ => Err(insert_error.into()),
@@ -199,9 +194,9 @@ impl LocationService {
             .await
     }
 
-    /// Re-fetches provider names for saved geocoding locations so they match
-    /// the requested language. Failures are skipped: an offline device keeps
-    /// the names it already had.
+    /// re-fetches provider names for saved geocoding locations so they match the
+    /// requested language, failures are skipped and an offline device keeps the
+    /// names it already had
     pub async fn relocalize_all(&self, language: &str) -> Result<usize, LocationError> {
         let target = language.to_string();
         let repository = Arc::clone(&self.repository);

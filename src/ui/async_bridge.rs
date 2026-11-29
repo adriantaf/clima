@@ -5,15 +5,15 @@ use std::rc::Rc;
 use tokio::runtime::Handle;
 use tokio::sync::oneshot;
 
-/// A future running on the background Tokio runtime whose result is delivered
-/// back to the GTK main context.
+/// a future running on the background Tokio runtime whose result is delivered
+/// back to the GTK main context
 pub struct BackgroundTask {
     handle: Rc<RefCell<Option<gtk::glib::JoinHandle<()>>>>,
 }
 
 impl BackgroundTask {
-    /// Runs `future` on the Tokio runtime and invokes `callback` on the GTK main
-    /// context with its output.
+    /// runs `future` on the Tokio runtime and invokes `callback` on the GTK main
+    /// context with its output
     pub fn spawn<F, T, C>(runtime: &Handle, future: F, callback: C) -> Self
     where
         F: Future<Output = T> + Send + 'static,
@@ -30,9 +30,8 @@ impl BackgroundTask {
 
         let join_handle = gtk::glib::MainContext::default().spawn_local(async move {
             let result = receiver.await;
-            // Mark the task as finished before running the callback, so a
-            // callback that starts a new task can never abort this source
-            // while it is being dispatched.
+            // mark the task as finished before running the callback, so a callback that
+            // starts a new task can never abort this source while it is being dispatched
             let _ = handle_for_future.borrow_mut().take();
 
             if let Ok(value) = result {
@@ -44,8 +43,8 @@ impl BackgroundTask {
         Self { handle }
     }
 
-    /// Cancels the task if it is still pending. Calling this after completion
-    /// is a no-op.
+    /// cancels the task if it is still pending, calling this after completion is
+    /// a no-op
     pub fn cancel(&self) {
         if let Some(handle) = self.handle.borrow_mut().take() {
             handle.abort();
@@ -83,7 +82,7 @@ mod tests {
             main_loop_for_callback.quit();
         });
 
-        // Safety valve so a broken bridge makes the test fail instead of hanging.
+        // safety valve so a broken bridge makes the test fail instead of hanging
         let timeout_loop = main_loop.clone();
         gtk::glib::timeout_add_local_once(Duration::from_secs(2), move || {
             timeout_loop.quit();

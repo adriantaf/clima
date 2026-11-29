@@ -2,14 +2,14 @@ use std::fmt;
 
 use crate::i18n::t;
 
-/// A WGS84 geographic coordinate pair.
+/// a WGS84 geographic coordinate pair
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Coordinates {
     latitude: f64,
     longitude: f64,
 }
 
-/// Errors produced while validating or parsing coordinates.
+/// errors produced while validating or parsing coordinates
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum CoordinateError {
     #[error("coordinates cannot be empty")]
@@ -25,7 +25,7 @@ pub enum CoordinateError {
 }
 
 impl CoordinateError {
-    /// A short, user-facing explanation in Spanish.
+    /// a short, user-facing explanation in Spanish
     pub fn user_message(&self) -> &'static str {
         match self {
             Self::Empty => t("locations.coords.empty"),
@@ -62,10 +62,9 @@ impl Coordinates {
         self.longitude
     }
 
-    /// Stable key used to detect duplicate coordinate locations.
-    ///
-    /// Five decimal places are roughly one metre at the equator, which keeps
-    /// nearby points distinct while avoiding accidental duplicates.
+    /// stable key used to detect duplicate coordinate locations, five decimal
+    /// places are roughly one metre at the equator so nearby points stay distinct
+    /// without creating accidental duplicates
     pub fn rounded_key(&self) -> (i64, i64) {
         (
             (self.latitude * 100_000.0).round() as i64,
@@ -73,7 +72,7 @@ impl Coordinates {
         )
     }
 
-    /// Human readable form with cardinal directions, used as a fallback name.
+    /// human readable form with cardinal directions, used as a fallback name
     pub fn to_display_string(&self) -> String {
         let latitude_direction = if self.latitude >= 0.0 {
             t("cardinal.n")
@@ -94,15 +93,14 @@ impl Coordinates {
         )
     }
 
-    /// Plain decimal pair, used as a subtitle in lists.
+    /// plain decimal pair, used as a subtitle in lists
     pub fn to_plain_string(&self) -> String {
         format!("{:.4}, {:.4}", self.latitude, self.longitude)
     }
 
-    /// Parses a pair of coordinates from text.
-    ///
-    /// Accepted examples: `40.7128, -74.0060`, `40,7128; -74,0060`,
-    /// `(40.7128, -74.0060)`, `40.7128 -74.0060`.
+    /// parses a pair of coordinates from text, accepted examples are
+    /// `40.7128, -74.0060`, `40,7128; -74,0060`, `(40.7128, -74.0060)` and
+    /// `40.7128 -74.0060`
     pub fn parse_pair(input: &str) -> Result<Self, CoordinateError> {
         let input = normalize_pair_input(input);
         if input.is_empty() {
@@ -145,7 +143,7 @@ impl fmt::Display for Coordinates {
     }
 }
 
-/// Parses a single coordinate component. Decimal commas are accepted.
+/// parses a single coordinate component, decimal commas are accepted
 pub fn parse_component(input: &str) -> Result<f64, CoordinateError> {
     let normalized = normalize_component_input(input);
     if normalized.is_empty() {
@@ -197,10 +195,9 @@ fn skip_whitespace(bytes: &[u8], index: &mut usize) {
     }
 }
 
-/// Scans a decimal number, accepting `.` or `,` as the decimal separator.
-///
-/// A comma is only treated as a decimal separator when it is immediately
-/// followed by a digit, which keeps `40,7128, -74,0060` unambiguous.
+/// scans a decimal number, accepting `.` or `,` as the decimal separator, a
+/// comma only counts when a digit follows so `40,7128, -74,0060` stays
+/// unambiguous
 fn scan_number(input: &str, index: &mut usize) -> Option<f64> {
     let bytes = input.as_bytes();
     let start = *index;
@@ -259,7 +256,7 @@ impl LocationSource {
     }
 }
 
-/// A saved location.
+/// a saved location
 #[derive(Debug, Clone, PartialEq)]
 pub struct Location {
     pub id: i64,
@@ -272,7 +269,7 @@ pub struct Location {
     pub source: LocationSource,
     pub provider: Option<String>,
     pub provider_id: Option<i64>,
-    /// Language used by the provider for `name`, `country` and `region`.
+    /// language used by the provider for `name`, `country` and `region`
     pub language: Option<String>,
     pub is_favorite: bool,
 }
@@ -307,7 +304,7 @@ impl Location {
     }
 }
 
-/// A location returned by a geocoding provider, before it is saved.
+/// a location returned by a geocoding provider, before it is saved
 #[derive(Debug, Clone, PartialEq)]
 pub struct LocationCandidate {
     pub name: String,
@@ -350,7 +347,7 @@ impl LocationCandidate {
     }
 }
 
-/// A location ready to be persisted.
+/// a location ready to be persisted
 #[derive(Debug, Clone, PartialEq)]
 pub struct NewLocation {
     pub name: String,
@@ -362,7 +359,7 @@ pub struct NewLocation {
     pub source: LocationSource,
     pub provider: Option<String>,
     pub provider_id: Option<i64>,
-    /// Language used by the provider for `name`, `country` and `region`.
+    /// language used by the provider for `name`, `country` and `region`
     pub language: Option<String>,
 }
 

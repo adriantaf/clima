@@ -13,7 +13,7 @@ pub const PROVIDER: &str = "open-meteo";
 
 pub type BoxFuture<'a, T> = Pin<Box<dyn Future<Output = T> + Send + 'a>>;
 
-/// Query sent to a geocoding provider.
+/// query sent to a geocoding provider
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SearchQuery {
     pub text: String,
@@ -31,7 +31,7 @@ impl SearchQuery {
     }
 }
 
-/// Provider-independent geocoding interface.
+/// provider-independent geocoding interface
 pub trait GeocodingGateway: Send + Sync {
     fn search<'a>(
         &'a self,
@@ -56,7 +56,7 @@ pub enum GeocodingError {
 }
 
 impl GeocodingError {
-    /// A short, user-facing explanation in Spanish.
+    /// a short, user-facing explanation in Spanish
     pub fn user_message(&self) -> &'static str {
         match self {
             Self::Network => t("locations.error.connect_search"),
@@ -69,7 +69,7 @@ impl GeocodingError {
     }
 }
 
-/// Open-Meteo geocoding client.
+/// Open-Meteo geocoding client
 pub struct OpenMeteoGeocoding {
     http: reqwest::Client,
     base_url: String,
@@ -93,8 +93,8 @@ impl OpenMeteoGeocoding {
         })
     }
 
-    /// Executes a search request. Kept separate from the trait so it can be
-    /// exercised directly by integration tests without boxing.
+    /// executes a search request, kept separate from the trait so integration
+    /// tests can exercise it directly without boxing
     pub async fn search_results(
         &self,
         query: &SearchQuery,

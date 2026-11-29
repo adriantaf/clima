@@ -2,8 +2,8 @@ use std::env;
 use std::path::PathBuf;
 use std::time::Duration;
 
-/// Provisional application identifier. The final reverse-domain namespace is
-/// still pending according to the project specification.
+/// provisional application identifier, the final reverse-domain namespace is
+/// still pending
 pub const APP_ID: &str = "io.github.adriantaf.Clima";
 pub const APP_NAME: &str = "Clima";
 
@@ -19,7 +19,7 @@ pub const SEARCH_DEBOUNCE: Duration = Duration::from_millis(350);
 pub const MIN_SEARCH_CHARS: usize = 2;
 pub const MAX_SEARCH_CHARS: usize = 100;
 
-/// Directory used for persistent application data.
+/// directory used for persistent application data
 pub fn data_dir() -> PathBuf {
     match env::var_os("XDG_DATA_HOME") {
         Some(value) if !value.is_empty() => PathBuf::from(value),

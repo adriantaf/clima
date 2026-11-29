@@ -23,7 +23,7 @@ enum StatusAction {
     Retry,
 }
 
-/// Main application window.
+/// main application window
 pub struct ClimaWindow {
     window: adw::ApplicationWindow,
     split: adw::OverlaySplitView,
@@ -91,7 +91,7 @@ impl ClimaWindow {
             header.pack_start(&refresh_button);
             header.pack_end(&menu_button);
 
-            // Loading page
+            // loading page
             let spinner = gtk::Spinner::new();
             spinner.start();
             let loading_label = gtk::Label::new(Some(t("window.loading")));
@@ -102,7 +102,7 @@ impl ClimaWindow {
             loading_box.append(&spinner);
             loading_box.append(&loading_label);
 
-            // Empty page
+            // empty page
             let empty_button = gtk::Button::with_label(t("window.location.select"));
             empty_button.add_css_class("suggested-action");
             empty_button.add_css_class("pill");
@@ -113,7 +113,7 @@ impl ClimaWindow {
             empty_page.set_description(Some(t("window.empty.description")));
             empty_page.set_child(Some(&empty_button));
 
-            // Error page
+            // error page
             let error_button = gtk::Button::with_label(t("locations.search.retry"));
             error_button.add_css_class("suggested-action");
             error_button.add_css_class("pill");
@@ -165,8 +165,8 @@ impl ClimaWindow {
             split.set_max_sidebar_width(330.0);
             split.set_enable_show_gesture(true);
 
-            // The sidebar is shown by default on wide windows. Collapsing the
-            // split view hides the overlay so the content keeps its width.
+            // the sidebar is shown by default on wide windows, collapsing the split
+            // view hides the overlay so the content keeps its width
             split.connect_collapsed_notify(move |split| {
                 if split.is_collapsed() {
                     split.set_show_sidebar(false);
@@ -180,7 +180,7 @@ impl ClimaWindow {
 
             window.set_content(Some(&split));
 
-            // Signals that need the window handle.
+            // signals that need the window handle
             let window_weak = weak.clone();
             location_button.connect_clicked(move |_| {
                 if let Some(view) = window_weak.upgrade() {
@@ -278,8 +278,8 @@ impl ClimaWindow {
             return;
         };
 
-        // Preferences and location changes reload from cache; keep the current
-        // dashboard on screen instead of replacing it with a spinner.
+        // preferences and location changes reload from cache, so keep the current
+        // dashboard on screen instead of replacing it with a spinner
         if self.stack.visible_child_name().as_deref() != Some("dashboard") {
             self.show_loading();
         }
@@ -308,9 +308,9 @@ impl ClimaWindow {
         *self.refresh_task.borrow_mut() = Some(task);
     }
 
-    /// Refreshes saved place names in the background when the stored language
-    /// differs from the active one (for example after a database migration or
-    /// a preference change).
+    /// refreshes saved place names in the background when the stored language
+    /// differs from the active one, for example after a database migration or a
+    /// preference change
     fn relocalize_saved_locations(self: &Rc<Self>) {
         let service = Arc::clone(&self.state.locations);
         let language = crate::i18n::language_code().to_string();
@@ -342,8 +342,8 @@ impl ClimaWindow {
         };
 
         self.weather_task.borrow_mut().take();
-        // Keep an existing dashboard on screen during manual refreshes instead
-        // of flashing a full-page spinner.
+        // keep an existing dashboard on screen during manual refreshes instead of
+        // flashing a full-page spinner
         if self.stack.visible_child_name().as_deref() != Some("dashboard") {
             self.show_loading();
         }
@@ -389,7 +389,7 @@ impl ClimaWindow {
         *self.weather_task.borrow_mut() = Some(task);
     }
 
-    /// Switches to a location selected in the sidebar.
+    /// switches to a location selected in the sidebar
     fn activate_location(self: &Rc<Self>, location: Location) {
         if let Err(error) = self
             .state

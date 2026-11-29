@@ -1,18 +1,14 @@
-//! Display units and formats for the forecast.
-//!
-//! Forecast data is always stored in the metric units returned by Open-Meteo.
-//! Conversion happens only when values are rendered, so switching the preferred
-//! system never invalidates the cache.
+//! display units and formats for the forecast: data is always stored in the
+//! metric units returned by Open-Meteo and converted only when rendered, so
+//! switching the preferred system never invalidates the cache
 
 use gtk::gio;
 use gtk::gio::prelude::*;
 
 use crate::infrastructure::settings::Settings;
 
-/// Unit system selected by the user.
-///
-/// It controls wind, precipitation and visibility. Temperature has its own
-/// preference so it can be shown in kelvin without changing the rest.
+/// unit system selected by the user, it controls wind, precipitation and
+/// visibility while temperature keeps its own preference
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Units {
     #[default]
@@ -21,7 +17,7 @@ pub enum Units {
 }
 
 impl Units {
-    /// Reads the value persisted in GSettings.
+    /// reads the value persisted in GSettings
     pub fn from_setting(value: &str) -> Self {
         match value {
             "imperial" => Self::Imperial,
@@ -29,7 +25,7 @@ impl Units {
         }
     }
 
-    /// Value written back to GSettings.
+    /// value written back to GSettings
     pub fn setting_value(self) -> &'static str {
         match self {
             Self::Metric => "metric",
@@ -37,7 +33,7 @@ impl Units {
         }
     }
 
-    /// Converts a wind speed in km/h to the display unit.
+    /// converts a wind speed in km/h to the display unit
     pub fn wind(self, kilometers_per_hour: f64) -> f64 {
         match self {
             Self::Metric => kilometers_per_hour,
@@ -52,12 +48,12 @@ impl Units {
         }
     }
 
-    /// A rounded wind speed with its unit, e.g. `18 km/h`.
+    /// a rounded wind speed with its unit, e.g. `18 km/h`
     pub fn wind_text(self, kilometers_per_hour: f64) -> String {
         format!("{:.0} {}", self.wind(kilometers_per_hour), self.wind_unit())
     }
 
-    /// Converts a precipitation amount in millimetres to the display unit.
+    /// converts a precipitation amount in millimetres to the display unit
     pub fn precipitation(self, millimetres: f64) -> f64 {
         match self {
             Self::Metric => millimetres,
@@ -65,7 +61,7 @@ impl Units {
         }
     }
 
-    /// A precipitation amount with a sensible precision for its unit.
+    /// a precipitation amount with a sensible precision for its unit
     pub fn precipitation_text(self, millimetres: f64) -> String {
         match self {
             Self::Metric => format!("{millimetres:.1} mm"),
@@ -73,7 +69,7 @@ impl Units {
         }
     }
 
-    /// Converts a visibility distance in kilometres to the display unit.
+    /// converts a visibility distance in kilometres to the display unit
     pub fn visibility(self, kilometres: f64) -> f64 {
         match self {
             Self::Metric => kilometres,
@@ -81,7 +77,7 @@ impl Units {
         }
     }
 
-    /// A visibility value with its unit.
+    /// a visibility value with its unit
     pub fn visibility_text(self, kilometres: f64) -> String {
         match self {
             Self::Metric => format!("{kilometres:.0} km"),
@@ -90,9 +86,8 @@ impl Units {
     }
 }
 
-/// Temperature unit selected by the user.
-///
-/// `System` follows [`Units`]; the other variants override it independently.
+/// temperature unit selected by the user, `System` follows [`Units`] and the
+/// other variants override it independently
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum TemperatureUnit {
     #[default]
@@ -132,10 +127,8 @@ impl TemperatureUnit {
     }
 }
 
-/// Preferred atmospheric pressure format.
-///
-/// Open-Meteo reports pressure in hectopascals, so every variant converts from
-/// that value.
+/// preferred atmospheric pressure format, every variant converts from the
+/// hectopascals reported by Open-Meteo
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum PressureUnit {
     #[default]
@@ -164,7 +157,7 @@ impl PressureUnit {
         }
     }
 
-    /// Formats a pressure value given in hectopascals.
+    /// formats a pressure value given in hectopascals
     pub fn text(self, hectopascals: f64) -> String {
         match self {
             Self::Atmospheres => format!("{:.3} atm", hectopascals / 1013.25),
@@ -175,7 +168,7 @@ impl PressureUnit {
     }
 }
 
-/// Clock format selected by the user.
+/// clock format selected by the user
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum TimeFormat {
     #[default]
@@ -201,8 +194,8 @@ impl TimeFormat {
         }
     }
 
-    /// Turns the system preference into a concrete format once, so drawing code
-    /// does not query GSettings on every frame.
+    /// turns the system preference into a concrete format once, so drawing code
+    /// does not query GSettings on every frame
     pub fn resolved(self) -> Self {
         match self {
             Self::System if system_uses_twelve_hours() => Self::Twelve,
@@ -211,9 +204,8 @@ impl TimeFormat {
         }
     }
 
-    /// Formats an ISO-like timestamp such as `2026-11-12T18:05`.
-    ///
-    /// Values that do not contain a valid time are returned unchanged.
+    /// formats an ISO-like timestamp such as `2026-11-12T18:05`, values without a
+    /// valid time are returned unchanged
     pub fn format(self, value: &str) -> String {
         if matches!(self.resolved(), Self::Twelve) {
             let hour = value.get(11..13).and_then(|part| part.parse::<u32>().ok());
@@ -240,13 +232,13 @@ impl TimeFormat {
     }
 }
 
-/// Everything needed to render a forecast with the user's formats.
+/// everything needed to render a forecast with the user's formats
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct DisplayOptions {
     pub units: Units,
     pub temperature: TemperatureUnit,
     pub pressure: PressureUnit,
-    /// Always a concrete format; `System` is resolved when the options are built.
+    /// always a concrete format; `System` is resolved when the options are built
     pub time: TimeFormat,
 }
 
@@ -275,7 +267,7 @@ impl DisplayOptions {
         self.temperature.resolved(self.units)
     }
 
-    /// Converts a temperature in degrees Celsius to the display unit.
+    /// converts a temperature in degrees Celsius to the display unit
     pub fn temperature(self, celsius: f64) -> f64 {
         match self.resolved_temperature() {
             TemperatureUnit::Fahrenheit => celsius * 9.0 / 5.0 + 32.0,
@@ -284,7 +276,7 @@ impl DisplayOptions {
         }
     }
 
-    /// Suffix for the current temperature, e.g. `°C` or `K`.
+    /// suffix for the current temperature, e.g. `°C` or `K`
     pub fn temperature_suffix(self) -> &'static str {
         match self.resolved_temperature() {
             TemperatureUnit::Fahrenheit => "°F",
@@ -293,7 +285,7 @@ impl DisplayOptions {
         }
     }
 
-    /// A rounded temperature with its symbol, e.g. `16°` or `289 K`.
+    /// a rounded temperature with its symbol, e.g. `16°` or `289 K`
     pub fn temperature_text(self, celsius: f64) -> String {
         match self.resolved_temperature() {
             TemperatureUnit::Kelvin => format!("{:.0} K", celsius + 273.15),
@@ -301,7 +293,7 @@ impl DisplayOptions {
         }
     }
 
-    /// Compact temperature for chart axes, e.g. `16°` or `289K`.
+    /// compact temperature for chart axes, e.g. `16°` or `289K`
     pub fn temperature_axis_text(self, celsius: f64) -> String {
         match self.resolved_temperature() {
             TemperatureUnit::Kelvin => format!("{:.0}K", celsius + 273.15),
@@ -318,8 +310,8 @@ impl DisplayOptions {
     }
 }
 
-/// Reads the GNOME clock preference without panicking when the schema is not
-/// installed (for example in a minimal test environment).
+/// reads the GNOME clock preference without panicking when the schema is not
+/// installed (for example in a minimal test environment)
 fn system_uses_twelve_hours() -> bool {
     let Some(source) = gio::SettingsSchemaSource::default() else {
         return false;
