@@ -16,6 +16,20 @@
       precipitation chart, a seven-day forecast and detailed weather data.
     </p>
   </description>
+  <screenshots>
+    <screenshot type="default">
+      <image>https://raw.githubusercontent.com/adriantaf/clima/main/data/screenshots/screenshot-1.png</image>
+      <caption>Weather dashboard showing current conditions and forecast.</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/adriantaf/clima/main/data/screenshots/screenshot-2.png</image>
+      <caption>Weather charts showing temperature and precipitation.</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/adriantaf/clima/main/data/screenshots/screenshot-3.png</image>
+      <caption>Application preferences and configuration.</caption>
+    </screenshot>
+  </screenshots>
   <launchable type="desktop-id">io.github.adriantaf.Clima.desktop</launchable>
   <url type="homepage">https://github.com/adriantaf/clima</url>
   <url type="bugtracker">https://github.com/adriantaf/clima/issues</url>
