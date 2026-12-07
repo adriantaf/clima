@@ -1,5 +1,6 @@
 [Desktop Entry]
 Name=Clima
+GenericName=Weather
 Comment=A native GNOME weather application
 Exec=clima
 Icon=io.github.adriantaf.Clima

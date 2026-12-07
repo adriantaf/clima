@@ -3,14 +3,14 @@ name = "clima"
 version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "A native GNOME weather application"
+description = "A native GNOME weather application."
 authors = ["Adrian Tafoya <https://github.com/adriantaf>"]
 repository = "https://github.com/adriantaf/clima"
 
 [package.metadata.deb]
 maintainer = "Adrian Tafoya <atafoya863@gmail.com>"
 copyright = "2026, Adrian Tafoya"
-extended-description = "A native GNOME weather application"
+extended-description = "A native GNOME weather application."
 depends = "$auto"
 section = "utils"
 priority = "optional"

@@ -161,10 +161,10 @@ tests/
 
 ## Credits and attribution
 
-- Developed by Adrian Tafoya.
-- Weather and geocoding data: [Open-Meteo](https://open-meteo.com/).
-- Weather icons: [Meteocons](https://meteocons.com/) by Bas Milius, MIT license.
+- Developed by Adrian Tafoya
+- Weather and geocoding data: [Open-Meteo](https://open-meteo.com/)
+- Weather icons: [Meteocons](https://meteocons.com/) by Bas Milius, MIT license
 
 ## License
 
-GNU General Public License v3.0 or later.
+GNU General Public License v3.0 or later

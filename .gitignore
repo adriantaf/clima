@@ -1,31 +1,41 @@
-#Rust
+# Rust
 /target/
 **/*.rs.bk
 
-#GNOME
+# GNOME
 /data/schemas/gschemas.compiled
 /my-info/
 
-#Build
+# Flatpak
+/.flatpak-builder/
+/repo/
+*.flatpak
+
+# Build
 /build/
 /dist/
 
-#IDE
+# Environment and secrets
+.env
+.env.local
+.env.*.local
+
+# IDE and editors
 .idea/
 .vscode/
 *.swp
 *.swo
-
-#Linux
 *~
+
+# Linux
 .directory
 .Trash-*
 .nfs*
 
-#macOS
+# macOS
 .DS_Store
 .AppleDouble
 
-#Windows
+# Windows
 Thumbs.db
 Desktop.ini
